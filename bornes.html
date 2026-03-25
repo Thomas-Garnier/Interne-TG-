@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculette Bornes de Recharge - Entreprise</title>
+    <link rel="stylesheet" href="bornes.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Calculette Bornes de Recharge</h1>
+            <p class="subtitle">Estimez vos besoins en infrastructure de recharge pour votre entreprise</p>
+        </header>
+
+        <form id="calculator-form">
+            <!-- Flotte de véhicules -->
+            <section class="card">
+                <h2>Flotte de véhicules</h2>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="nb-vehicles">Nombre de véhicules électriques</label>
+                        <input type="number" id="nb-vehicles" min="1" max="10000" value="20" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="avg-distance">Distance moyenne journalière (km)</label>
+                        <input type="number" id="avg-distance" min="1" max="1000" value="60" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="avg-consumption">Consommation moyenne (kWh/100km)</label>
+                        <input type="number" id="avg-consumption" min="10" max="40" value="18" step="0.5" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="battery-capacity">Capacité batterie moyenne (kWh)</label>
+                        <input type="number" id="battery-capacity" min="20" max="120" value="60" required>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Type de bornes -->
+            <section class="card">
+                <h2>Type de bornes souhaitées</h2>
+                <div class="charging-types">
+                    <label class="charging-option">
+                        <input type="radio" name="charging-type" value="slow" checked>
+                        <div class="option-card">
+                            <span class="option-icon">🔌</span>
+                            <strong>Normale</strong>
+                            <span class="option-power">3,7 - 7,4 kW</span>
+                            <span class="option-desc">Recharge lente (6-8h)</span>
+                            <span class="option-price">500 - 1 500 €/borne</span>
+                        </div>
+                    </label>
+                    <label class="charging-option">
+                        <input type="radio" name="charging-type" value="accelerated">
+                        <div class="option-card">
+                            <span class="option-icon">⚡</span>
+                            <strong>Accélérée</strong>
+                            <span class="option-power">11 - 22 kW</span>
+                            <span class="option-desc">Recharge semi-rapide (2-4h)</span>
+                            <span class="option-price">1 200 - 3 500 €/borne</span>
+                        </div>
+                    </label>
+                    <label class="charging-option">
+                        <input type="radio" name="charging-type" value="fast">
+                        <div class="option-card">
+                            <span class="option-icon">🚀</span>
+                            <strong>Rapide DC</strong>
+                            <span class="option-power">50 - 150 kW</span>
+                            <span class="option-desc">Recharge rapide (30min-1h)</span>
+                            <span class="option-price">20 000 - 50 000 €/borne</span>
+                        </div>
+                    </label>
+                </div>
+            </section>
+
+            <!-- Paramètres d'utilisation -->
+            <section class="card">
+                <h2>Paramètres d'utilisation</h2>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="usage-hours">Heures de disponibilité par jour</label>
+                        <input type="number" id="usage-hours" min="1" max="24" value="10" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="rotation-factor">Taux de rotation (véhicules/borne/jour)</label>
+                        <input type="number" id="rotation-factor" min="1" max="10" value="2" step="0.5" required>
+                        <span class="hint">Combien de véhicules utilisent une même borne par jour</span>
+                    </div>
+                    <div class="form-group">
+                        <label for="working-days">Jours ouvrés par an</label>
+                        <input type="number" id="working-days" min="200" max="365" value="230" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="electricity-price">Prix du kWh (€)</label>
+                        <input type="number" id="electricity-price" min="0.05" max="1" value="0.18" step="0.01" required>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Aides et subventions -->
+            <section class="card">
+                <h2>Aides et subventions</h2>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="advenir-eligible">
+                            <input type="checkbox" id="advenir-eligible" checked>
+                            Éligible au programme ADVENIR
+                        </label>
+                        <span class="hint">Subvention jusqu'à 50% du coût (plafonnée)</span>
+                    </div>
+                    <div class="form-group">
+                        <label for="installation-complexity">Complexité d'installation</label>
+                        <select id="installation-complexity">
+                            <option value="simple">Simple (réseau existant proche)</option>
+                            <option value="moderate" selected>Modérée (adaptation réseau)</option>
+                            <option value="complex">Complexe (création ligne dédiée)</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <button type="submit" class="btn-calculate">Calculer l'estimation</button>
+        </form>
+
+        <!-- Résultats -->
+        <div id="results" class="results hidden">
+            <h2>Résultats de l'estimation</h2>
+
+            <div class="results-grid">
+                <div class="result-card highlight-card">
+                    <span class="result-icon">🔋</span>
+                    <div class="result-value" id="res-nb-bornes">-</div>
+                    <div class="result-label">Bornes recommandées</div>
+                </div>
+                <div class="result-card">
+                    <span class="result-icon">⚡</span>
+                    <div class="result-value" id="res-energy-daily">-</div>
+                    <div class="result-label">Énergie quotidienne (kWh)</div>
+                </div>
+                <div class="result-card">
+                    <span class="result-icon">🔌</span>
+                    <div class="result-value" id="res-power-needed">-</div>
+                    <div class="result-label">Puissance totale nécessaire (kW)</div>
+                </div>
+                <div class="result-card">
+                    <span class="result-icon">📅</span>
+                    <div class="result-value" id="res-energy-annual">-</div>
+                    <div class="result-label">Énergie annuelle (MWh)</div>
+                </div>
+            </div>
+
+            <h3>Estimation financière</h3>
+            <div class="results-grid">
+                <div class="result-card">
+                    <span class="result-icon">🏗️</span>
+                    <div class="result-value" id="res-cost-equipment">-</div>
+                    <div class="result-label">Coût équipement</div>
+                </div>
+                <div class="result-card">
+                    <span class="result-icon">🔧</span>
+                    <div class="result-value" id="res-cost-installation">-</div>
+                    <div class="result-label">Coût installation</div>
+                </div>
+                <div class="result-card">
+                    <span class="result-icon">🎁</span>
+                    <div class="result-value" id="res-subsidy">-</div>
+                    <div class="result-label">Subvention ADVENIR estimée</div>
+                </div>
+                <div class="result-card highlight-card">
+                    <span class="result-icon">💰</span>
+                    <div class="result-value" id="res-total-cost">-</div>
+                    <div class="result-label">Coût total net</div>
+                </div>
+            </div>
+
+            <h3>Coûts d'exploitation annuels</h3>
+            <div class="results-grid">
+                <div class="result-card">
+                    <span class="result-icon">💡</span>
+                    <div class="result-value" id="res-cost-energy">-</div>
+                    <div class="result-label">Coût énergie / an</div>
+                </div>
+                <div class="result-card">
+                    <span class="result-icon">🛠️</span>
+                    <div class="result-value" id="res-cost-maintenance">-</div>
+                    <div class="result-label">Maintenance / an</div>
+                </div>
+                <div class="result-card">
+                    <span class="result-icon">⛽</span>
+                    <div class="result-value" id="res-savings-fuel">-</div>
+                    <div class="result-label">Économie vs carburant / an</div>
+                </div>
+                <div class="result-card highlight-card">
+                    <span class="result-icon">📊</span>
+                    <div class="result-value" id="res-roi">-</div>
+                    <div class="result-label">Retour sur investissement</div>
+                </div>
+            </div>
+
+            <div class="disclaimer">
+                <strong>Note :</strong> Ces estimations sont indicatives et basées sur des moyennes du marché français.
+                Les coûts réels peuvent varier selon le contexte spécifique de votre entreprise, les tarifs des installateurs
+                et les conditions d'éligibilité aux aides. Nous recommandons de demander des devis personnalisés.
+            </div>
+        </div>
+
+        <footer>
+            <a href="index.html">← Retour à la calculatrice</a>
+        </footer>
+    </div>
+
+    <script src="bornes.js"></script>
+</body>
+</html>
